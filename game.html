@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Puzzle Game</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c;
+            color: #e2e8f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .container {
+            background-color: #2d3748;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            max-width: 28rem;
+            width: 100%;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        .tile {
+            background-color: #4a5568;
+            border-radius: 0.75rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #a0aec0;
+            aspect-ratio: 1 / 1;
+            cursor: pointer;
+            transition: transform 0.2s ease-in-out, background-color 0.2s;
+            user-select: none;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .tile:hover {
+            transform: scale(1.05);
+            background-color: #636b7c;
+        }
+        .message-box {
+            background-color: #4a5568;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 1.25rem;
+            min-height: 5rem;
+            display: none;
+            word-break: break-word;
+        }
+        .code {
+            color: #48bb78;
+            font-weight: 700;
+            font-size: 1.5rem;
+            margin-top: 0.5rem;
+        }
+        .button {
+            background-color: #4299e1;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 1.5rem;
+            width: 100%;
+            text-align: center;
+        }
+        .button:hover {
+            background-color: #3182ce;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 class="text-3xl font-bold text-center">CRACK THIS</h1>
+    <p class="text-center mt-2 text-gray-400">Arrange the numbers in numerical order (1-8). The empty space is the ninth tile.</p>
+    
+    <div id="game-board" class="grid-container"></div>
+    
+    <div id="message-box" class="message-box flex flex-col items-center justify-center">
+        <p id="message"></p>
+        <p id="secret-code" class="code hidden"></p>
+    </div>
+
+    <button id="reset-button" class="button">Reset Game</button>
+</div>
+
+<script>
+    const board = document.getElementById('game-board');
+    const messageBox = document.getElementById('message-box');
+    const messageText = document.getElementById('message');
+    const secretCodeElement = document.getElementById('secret-code');
+    const resetButton = document.getElementById('reset-button');
+    
+    let tiles = [];
+    const solution = [1, 2, 3, 4, 5, 6, 7, 8, null];
+
+    function createTiles() {
+        board.innerHTML = '';
+        tiles.forEach((value, index) => {
+            const tile = document.createElement('div');
+            tile.classList.add('tile');
+            if (value === null) {
+                tile.classList.add('bg-transparent', 'shadow-none', 'cursor-default');
+                tile.innerText = '';
+            } else {
+                tile.innerText = value;
+                tile.addEventListener('click', () => moveTile(index));
+            }
+            board.appendChild(tile);
+        });
+    }
+
+    function shuffleTiles() {
+        const numbers = [1, 2, 3, 4, 5, 6, 7, 8, null];
+        for (let i = numbers.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [numbers[i], numbers[j]] = [numbers[j], numbers[i]];
+        }
+        tiles = numbers;
+    }
+
+    function moveTile(index) {
+        const emptyIndex = tiles.indexOf(null);
+        const validMoves = getValidMoves(emptyIndex);
+
+        if (validMoves.includes(index)) {
+            // Swap the tiles
+            [tiles[index], tiles[emptyIndex]] = [tiles[emptyIndex], tiles[index]];
+            createTiles();
+            checkWin();
+        }
+    }
+
+    function getValidMoves(index) {
+        const validMoves = [];
+        const row = Math.floor(index / 3);
+        const col = index % 3;
+
+        // Check above
+        if (row > 0) validMoves.push(index - 3);
+        // Check below
+        if (row < 2) validMoves.push(index + 3);
+        // Check left
+        if (col > 0) validMoves.push(index - 1);
+        // Check right
+        if (col < 2) validMoves.push(index + 1);
+
+        return validMoves;
+    }
+
+    function getSecretCode() {
+        return "14 May 1948"; 
+    }
+
+    function checkWin() {
+        if (JSON.stringify(tiles) === JSON.stringify(solution)) {
+            messageBox.style.display = 'block';
+            messageText.innerText = "Congratulations! You solved the puzzle!";
+            secretCodeElement.classList.remove('hidden');
+            secretCodeElement.innerText = `Your secret code is: ${getSecretCode()}`;
+        }
+    }
+
+    function resetGame() {
+        shuffleTiles();
+        createTiles();
+        messageBox.style.display = 'none';
+        messageText.innerText = '';
+        secretCodeElement.classList.add('hidden');
+    }
+
+    resetButton.addEventListener('click', resetGame);
+
+    // Initial game setup
+    resetGame();
+</script>
+
+</body>
+</html>
